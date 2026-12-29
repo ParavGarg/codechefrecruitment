@@ -200,6 +200,12 @@ button:disabled {
   gap: 10px;
 }
 
+.summary-metric-bottom .metric-bar-track {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
 .summary-metric-value {
   font-family: "Bricolage Grotesque", sans-serif;
   font-size: 1.25rem;
@@ -522,11 +528,21 @@ button:disabled {
   gap: 6px;
 }
 
+.plate-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .plate-metric-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
+}
+
+.district-plate .district-metrics {
+  gap: 6px;
 }
 
 .bottom-columns {
@@ -724,19 +740,22 @@ button.btn-details {
 }
 
 .metric-bar-track {
+  display: block;
   width: 100%;
-  height: 7px;
+  height: 8px;
+  flex: none;
+  border: none;
   border-radius: 8px;
-  background-color: var(--page);
+  background-color: color-mix(in srgb, var(--ink) 14%, var(--surface));
   overflow: hidden;
-  flex: 1;
 }
 
-.district-card-off .metric-bar-track {
+.district-plate-off .metric-bar-track {
   background-color: var(--road);
 }
 
 .metric-bar-fill {
+  display: block;
   height: 100%;
 }
 

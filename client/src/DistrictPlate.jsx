@@ -125,12 +125,29 @@ export default function DistrictPlate({
           const level = getLevel(value);
 
           return (
-            <div className="plate-metric-row" key={key}>
-              <span className="metric-label">{label}</span>
-              <span className="metric-number tabular">{value}</span>
-              <span className={`level-badge level-${level.key}`}>
-                {level.label}
-              </span>
+            <div className="plate-metric-item" key={key}>
+              <div className="plate-metric-row">
+                <span className="metric-label">{label}</span>
+                <span className="metric-number tabular">{value}</span>
+                <span className={`level-badge level-${level.key}`}>
+                  {level.label}
+                </span>
+              </div>
+              <div
+                className="metric-bar-track"
+                role="progressbar"
+                aria-label={`${label} level`}
+                aria-valuenow={value}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className={`metric-bar-fill level-fill-${level.key}`}
+                  style={{
+                    width: `${Math.min(100, Math.max(0, Number(value) || 0))}%`,
+                  }}
+                />
+              </div>
             </div>
           );
         })}
