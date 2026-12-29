@@ -1,33 +1,22 @@
 # The Living City
 
 A city monitoring and management dashboard built with React and Vite, connected to the Living City simulation API.
+It combines a live isometric city map, district controls, event alerts, an event log, and a history chart.
 
 ## Setup
 
-### Prerequisites
+Requires Node.js 18 or newer.
 
-- Node.js 18 or newer
-
-### 1. Start the API server
+Start the API server (port `4000`):
 
 ```bash
 cd server
-npm install
 npm start
 ```
 
-The API server runs at `http://localhost:4000`.
+To test error handling (about 10% of requests return HTTP `500`), run `npm run start:chaos` inside `server/` instead of `npm start`.
 
-To test HTTP 500 error handling (about 10% failure rate):
-
-```bash
-cd server
-npm run start:chaos
-```
-
-### 2. Start the frontend
-
-In a second terminal:
+In a second terminal, start the frontend (port `5173`):
 
 ```bash
 cd client
@@ -37,26 +26,24 @@ npm run dev
 
 Open `http://localhost:5173` in your browser.
 
-To create a production build:
+## Core features
 
-```bash
-cd client
-npm run build
-```
+- **Polling every 2 seconds:** `useCity` polls `GET /api/city` every 2 seconds via a non-overlapping `setTimeout` loop with a 4 second request timeout and stale-timestamp protection.
+- **Level colours and bars:** `levels.js` maps 0–39 to Low (`--low`), 40–69 to Medium (`--medium`), and 70–100 to High (`--high`), shown as text badges and 8px progress bars on each district plate and in the city summary.
+- **Power off state:** When `powerOn` is `false`, the district plate switches to dark colours with a `Power off` badge and its block on the isometric map turns to night colours with dark windows.
+- **City summary:** Displays the API's city-wide Happiness score alongside average traffic, average power, and average pollution without recalculating them.
+- **Three actions with server messages:** Each district plate provides `Add bus`, `Plant trees`, and `Turn power off` / `Turn power on` via `POST /api/districts/:id/action`, disabling that district's buttons while in flight, keeping `Plant trees` enabled when power is off so server errors are shown, displaying the exact server `message` or `error`, outlining the block and plate for 1.5 seconds on success, and refetching city state.
+- **Event alerts with duration:** A single 44px bar above the map shows `All districts are calm.` when idle, or the active event count and horizontally scrolling chips (district, event name, and a 1 second live elapsed timer corrected for server clock offset).
+- **Event log:** Polls `GET /api/events` (initially with no parameters, then incrementally with `?since=`), displays newest entries first with local timestamps, deduplicates by timestamp, caps at 200 entries, and labels `Action`, `Event`, and `Resolved` entries with coloured dots.
+- **Loading state and connection lost handling:** Shows loading text until the first successful fetch, displays a `Connection lost` banner immediately on network errors or timeouts (or after 3 consecutive HTTP `500` responses), keeps the last known data on screen, retries automatically, and clears the banner on recovery.
 
-## Features
+## Bonus features
 
-- **City summary:** Displays city-wide Happiness alongside average Traffic, Power, and Pollution with tabular numbers, progress bars, and `Low` (0-39), `Medium` (40-69), and `High` (70-100) labels.
-- **2x2 district grid:** Polls `GET /api/city` every 2 seconds using a non-overlapping `setTimeout` loop with a 4 second request timeout and stale-response protection.
-- **District actions:** Each card supports `Add bus`, `Plant trees`, and `Turn power off` / `Turn power on` via `POST /api/districts/:id/action`, disabling that district's buttons while in flight, showing exact server messages or errors, highlighting the card for 1.5 seconds on success, and refetching city state.
-- **Power-off state:** Districts with power off switch to a dark card treatment with a `Power off` badge while remaining clickable and keeping `Plant trees` enabled so server errors can be surfaced.
-- **Active event alerts:** Marks affected cards and shows alerts above the grid for `Traffic jam` and `Power outage` events with a 1 second live duration timer corrected for server clock offset.
-- **Filter and sort:** Filter districts by `All` or `With active events` (with a clear empty state) and sort by `Default`, `Pollution`, or `Traffic`.
-- **District detail panel:** Clicking any district name opens a slide-over detail panel with live metrics and event status; closes via the `Close` button or `Escape`.
-- **Event log:** Polls `GET /api/events` (incrementally with `?since=` after the initial fetch), displays newest entries first with local timestamps, deduplicates by timestamp, caps at 200 entries, and styles `Action`, `Event`, and `Resolved` entries distinctly.
-- **History chart:** Line chart powered by Recharts polling `GET /api/city/history?limit=100` every 2 seconds, with a toggle between Happiness and Pollution and a fixed `0-100` Y axis.
-- **Connection resilience:** Displays a `Connection lost` banner immediately on network errors or timeouts, or after 3 consecutive HTTP 500 responses, while preserving the last known data and retrying automatically.
-- **Responsive and accessible:** Single-column layout down to 375px with no horizontal scroll, minimum 44px button height, visible keyboard focus rings, and `prefers-reduced-motion` support.
+- **Isometric city map with moving traffic:** A single `20 x 20` isometric SVG map (`CityMap.jsx` and `iso.js`) with Residential, Commercial, Industrial, and Green Zone blocks separated by roads, CSS-animated cars at 3 speeds by traffic level (or stopped bumper-to-bumper during a traffic jam), pollution puffs and haze, power-dependent lit windows, and click-to-highlight blocks.
+- **History chart:** Recharts line chart polling `GET /api/city/history?limit=100` every 2 seconds, with a toggle between Happiness and Pollution, a fixed `0–100` Y axis, and line animation disabled.
+- **Filter and sort:** Segmented controls to filter districts (`All` / `With active events`, dimming non-matching blocks and hiding their plates) and sort plates (`Default` / `Pollution` / `Traffic`).
+- **District detail panel:** Clicking a district's `Details` button opens a slide-over panel showing live metrics, power status, and active event duration; closes via the `Close` button or `Escape`.
+- **Responsive layout:** Arranges two plates on each side of the isometric map on desktop and stacks the map above the plates under `900px`, with `prefers-reduced-motion` support.
 
 ## Screenshots
 
